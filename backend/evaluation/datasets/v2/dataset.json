@@ -1,0 +1,441 @@
+{
+  "dataset_id": "resumeai-synthetic-v2",
+  "seed": 20261106,
+  "label_status": "provisional_needs_independent_human_review",
+  "jobs": [
+    {
+      "id": "job_data",
+      "description": "Data analyst building reliable reporting pipelines.",
+      "requirements": [
+        {
+          "text": "Python",
+          "kind": "required",
+          "importance": 3
+        },
+        {
+          "text": "PostgreSQL",
+          "kind": "required",
+          "importance": 2
+        },
+        {
+          "text": "Excel",
+          "kind": "preferred",
+          "importance": 1
+        },
+        {
+          "text": "Machine Learning",
+          "kind": "required",
+          "importance": 1
+        }
+      ]
+    },
+    {
+      "id": "job_web",
+      "description": "Frontend engineer developing accessible web products.",
+      "requirements": [
+        {
+          "text": "JavaScript",
+          "kind": "required",
+          "importance": 2
+        },
+        {
+          "text": "React.js",
+          "kind": "required",
+          "importance": 2
+        },
+        {
+          "text": "TypeScript",
+          "kind": "preferred",
+          "importance": 1
+        },
+        {
+          "text": "CI/CD",
+          "kind": "preferred",
+          "importance": 1
+        }
+      ]
+    }
+  ],
+  "resumes": [
+    {
+      "id": "resume_chrono",
+      "format": "txt",
+      "structure": "chronological",
+      "pages": [
+        "Asha Rao\nExperience\nData Analyst, Northwind, 2022-2025\nBuilt Python reporting and SQL data checks. PostgreSQL dashboards served finance teams.\nSkills\nPython, Postgres, Excel\nEducation\nBSc Statistics"
+      ]
+    },
+    {
+      "id": "resume_skills",
+      "format": "txt",
+      "structure": "skills_focused",
+      "pages": [
+        "Dev Shah\nTechnical Skills\nJS, React.js, TS, Node.js\nProjects\nCreated a React.js catalog with JavaScript and TypeScript.\nEducation\nBTech Computer Science"
+      ]
+    },
+    {
+      "id": "resume_grad",
+      "format": "txt",
+      "structure": "fresh_graduate",
+      "pages": [
+        "Mina Das\nEducation\nBSc Mathematics, 2025\nProjects\nUsed Python to clean a small survey dataset.\nCoursework\nStatistics and databases"
+      ]
+    },
+    {
+      "id": "resume_intern",
+      "format": "txt",
+      "structure": "internship_focused",
+      "pages": [
+        "Omar Ali\nExperience\nData Intern, Civic Lab\nPrepared Excel reports and wrote SQL queries.\nProjects\nPython scripts validated CSV files.\nInterests\nCycling"
+      ]
+    },
+    {
+      "id": "resume_transition",
+      "format": "txt",
+      "structure": "career_transition",
+      "pages": [
+        "Leah Chen\nOperations specialist transitioning to software\nProjects\nBuilt a JavaScript task tracker using React.\nTraining\nTypeScript fundamentals\nExperience\nCoordinated vendor schedules"
+      ]
+    },
+    {
+      "id": "resume_ambiguous",
+      "format": "txt",
+      "structure": "project_heavy",
+      "pages": [
+        "Noah Kim\nProjects\nMachine learning reading group; no model implementation described.\nUsed Java in a course project.\nExperience\nCustomer support associate\nNotes\nInterested in Python"
+      ]
+    },
+    {
+      "id": "resume_repeat",
+      "format": "txt",
+      "structure": "multi_page_repeated",
+      "pages": [
+        "Priya Sen\nExperience\nReporting Engineer\nPython ETL and PostgreSQL queries.\n\nPage 1",
+        "Projects\nPython pipeline with PostgreSQL storage.\nSkills\nPython, PostgreSQL, Linux\n\nPage 2"
+      ]
+    }
+  ],
+  "labels": {
+    "expected_skills": {
+      "resume_chrono": [
+        "excel",
+        "postgresql",
+        "python",
+        "sql"
+      ],
+      "resume_skills": [
+        "javascript",
+        "node.js",
+        "react",
+        "typescript"
+      ],
+      "resume_grad": [
+        "python"
+      ],
+      "resume_intern": [
+        "excel",
+        "python",
+        "sql"
+      ],
+      "resume_transition": [
+        "javascript",
+        "react",
+        "typescript"
+      ],
+      "resume_ambiguous": [
+        "java",
+        "python"
+      ],
+      "resume_repeat": [
+        "linux",
+        "postgresql",
+        "python"
+      ]
+    },
+    "relevance_grades": {
+      "job_data": {
+        "resume_chrono": 3,
+        "resume_intern": 2,
+        "resume_repeat": 3,
+        "resume_grad": 1,
+        "resume_ambiguous": 0,
+        "resume_skills": 0,
+        "resume_transition": 0
+      },
+      "job_web": {
+        "resume_skills": 3,
+        "resume_transition": 3,
+        "resume_ambiguous": 0,
+        "resume_chrono": 0,
+        "resume_grad": 0,
+        "resume_intern": 0,
+        "resume_repeat": 0
+      }
+    },
+    "unsupported_requirements": {
+      "job_data": [
+        "Machine Learning"
+      ],
+      "job_web": []
+    },
+    "extraction_quality": {
+      "all_resumes": "expected_complete_text"
+    },
+    "expected_spans": "See annotation_template.csv; spans are hand-authored from synthetic source text and must be independently adjudicated before benchmark claims.",
+    "expected_evidence_spans": {
+      "resume_chrono": [
+        {
+          "skill": "python",
+          "page_number": 1,
+          "start_offset": 61,
+          "end_offset": 67,
+          "text": "Python"
+        },
+        {
+          "skill": "python",
+          "page_number": 1,
+          "start_offset": 150,
+          "end_offset": 156,
+          "text": "Python"
+        },
+        {
+          "skill": "sql",
+          "page_number": 1,
+          "start_offset": 82,
+          "end_offset": 85,
+          "text": "SQL"
+        },
+        {
+          "skill": "postgresql",
+          "page_number": 1,
+          "start_offset": 99,
+          "end_offset": 109,
+          "text": "PostgreSQL"
+        },
+        {
+          "skill": "postgresql",
+          "page_number": 1,
+          "start_offset": 158,
+          "end_offset": 166,
+          "text": "Postgres"
+        },
+        {
+          "skill": "excel",
+          "page_number": 1,
+          "start_offset": 168,
+          "end_offset": 173,
+          "text": "Excel"
+        }
+      ],
+      "resume_skills": [
+        {
+          "skill": "javascript",
+          "page_number": 1,
+          "start_offset": 93,
+          "end_offset": 103,
+          "text": "JavaScript"
+        },
+        {
+          "skill": "javascript",
+          "page_number": 1,
+          "start_offset": 26,
+          "end_offset": 28,
+          "text": "JS"
+        },
+        {
+          "skill": "javascript",
+          "page_number": 1,
+          "start_offset": 36,
+          "end_offset": 38,
+          "text": "js"
+        },
+        {
+          "skill": "javascript",
+          "page_number": 1,
+          "start_offset": 49,
+          "end_offset": 51,
+          "text": "js"
+        },
+        {
+          "skill": "javascript",
+          "page_number": 1,
+          "start_offset": 77,
+          "end_offset": 79,
+          "text": "js"
+        },
+        {
+          "skill": "typescript",
+          "page_number": 1,
+          "start_offset": 108,
+          "end_offset": 118,
+          "text": "TypeScript"
+        },
+        {
+          "skill": "typescript",
+          "page_number": 1,
+          "start_offset": 40,
+          "end_offset": 42,
+          "text": "TS"
+        },
+        {
+          "skill": "react",
+          "page_number": 1,
+          "start_offset": 30,
+          "end_offset": 35,
+          "text": "React"
+        },
+        {
+          "skill": "react",
+          "page_number": 1,
+          "start_offset": 71,
+          "end_offset": 76,
+          "text": "React"
+        },
+        {
+          "skill": "react",
+          "page_number": 1,
+          "start_offset": 30,
+          "end_offset": 38,
+          "text": "React.js"
+        },
+        {
+          "skill": "react",
+          "page_number": 1,
+          "start_offset": 71,
+          "end_offset": 79,
+          "text": "React.js"
+        },
+        {
+          "skill": "node.js",
+          "page_number": 1,
+          "start_offset": 44,
+          "end_offset": 51,
+          "text": "Node.js"
+        }
+      ],
+      "resume_grad": [
+        {
+          "skill": "python",
+          "page_number": 1,
+          "start_offset": 55,
+          "end_offset": 61,
+          "text": "Python"
+        }
+      ],
+      "resume_intern": [
+        {
+          "skill": "python",
+          "page_number": 1,
+          "start_offset": 98,
+          "end_offset": 104,
+          "text": "Python"
+        },
+        {
+          "skill": "sql",
+          "page_number": 1,
+          "start_offset": 76,
+          "end_offset": 79,
+          "text": "SQL"
+        },
+        {
+          "skill": "excel",
+          "page_number": 1,
+          "start_offset": 52,
+          "end_offset": 57,
+          "text": "Excel"
+        }
+      ],
+      "resume_transition": [
+        {
+          "skill": "javascript",
+          "page_number": 1,
+          "start_offset": 75,
+          "end_offset": 85,
+          "text": "JavaScript"
+        },
+        {
+          "skill": "typescript",
+          "page_number": 1,
+          "start_offset": 121,
+          "end_offset": 131,
+          "text": "TypeScript"
+        },
+        {
+          "skill": "react",
+          "page_number": 1,
+          "start_offset": 105,
+          "end_offset": 110,
+          "text": "React"
+        }
+      ],
+      "resume_ambiguous": [
+        {
+          "skill": "python",
+          "page_number": 1,
+          "start_offset": 174,
+          "end_offset": 180,
+          "text": "Python"
+        },
+        {
+          "skill": "java",
+          "page_number": 1,
+          "start_offset": 90,
+          "end_offset": 94,
+          "text": "Java"
+        }
+      ],
+      "resume_repeat": [
+        {
+          "skill": "python",
+          "page_number": 1,
+          "start_offset": 40,
+          "end_offset": 46,
+          "text": "Python"
+        },
+        {
+          "skill": "postgresql",
+          "page_number": 1,
+          "start_offset": 55,
+          "end_offset": 65,
+          "text": "PostgreSQL"
+        },
+        {
+          "skill": "python",
+          "page_number": 2,
+          "start_offset": 9,
+          "end_offset": 15,
+          "text": "Python"
+        },
+        {
+          "skill": "python",
+          "page_number": 2,
+          "start_offset": 57,
+          "end_offset": 63,
+          "text": "Python"
+        },
+        {
+          "skill": "postgresql",
+          "page_number": 2,
+          "start_offset": 30,
+          "end_offset": 40,
+          "text": "PostgreSQL"
+        },
+        {
+          "skill": "postgresql",
+          "page_number": 2,
+          "start_offset": 65,
+          "end_offset": 75,
+          "text": "PostgreSQL"
+        },
+        {
+          "skill": "linux",
+          "page_number": 2,
+          "start_offset": 77,
+          "end_offset": 82,
+          "text": "Linux"
+        }
+      ]
+    },
+    "evidence_span_offset_basis": "Zero-based offsets within each synthetic source page; labels enumerate literal occurrences for the checked-in canonical taxonomy and do not infer proficiency. They are independent of matcher predictions and provisional pending independent human review."
+  }
+}

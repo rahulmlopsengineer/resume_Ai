@@ -1,0 +1,2 @@
+dataset_id,job_id,resume_id,reviewer_id,relevance_grade_0_to_3,expected_skill,expected_page,expected_start,expected_end,expected_text,parser_quality,notes,adjudication_status
+resumeai-synthetic-v1,job_data,resume_chrono,,,,,,,,,,pending

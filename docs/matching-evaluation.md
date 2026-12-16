@@ -1,0 +1,5 @@
+# Matching evaluation status
+
+The existing synthetic evaluation fixtures and baseline tests cover parser/matcher behavior and evidence. Schema tests cover deterministic extraction, exact requirement preservation, taxonomy validation, immutable revisions, the extractor adapter using a mocked local-model response, API fallback when no local model is configured, and schema-revision references through a synthetic resume analysis. A real Gemma inference was not run as part of this change; configure Gemma in Ollama and run the authenticated extract endpoint to verify local inference on this machine. Candidate matching remains descriptive and human-reviewed.
+
+The existing Phase 5 benchmark explicitly treats `ML`, `Machine Learning`, and `NLP` as unsupported taxonomy aliases. They therefore remain unresolved/unevaluable in the job schema until those mappings are independently validated and the benchmark is deliberately revised. Already-approved aliases such as JS, TS, Postgres, and React.js continue to use the existing taxonomy.

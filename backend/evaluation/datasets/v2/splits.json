@@ -1,0 +1,10 @@
+{
+  "version": "resumeai-synthetic-v2-splits-v1",
+  "seed": 20261213,
+  "policy": "Deterministic resume-level descriptive partitions; labels remain in dataset.json and never enter production matching features.",
+  "splits": {
+    "development": ["resume_chrono", "resume_skills", "resume_grad"],
+    "validation": ["resume_intern", "resume_transition"],
+    "test": ["resume_ambiguous", "resume_repeat"]
+  }
+}

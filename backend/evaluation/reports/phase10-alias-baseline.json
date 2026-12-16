@@ -1,0 +1,400 @@
+{
+  "report_version": "1.0.0",
+  "dataset_id": "resumeai-synthetic-v2",
+  "dataset_seed": 20261106,
+  "label_status": "provisional_needs_independent_human_review",
+  "generated_at_utc": "2026-12-12T21:10:30.002452+00:00",
+  "environment": {
+    "python": "3.13.3",
+    "scikit_learn": "1.6.1",
+    "parser_version": "1.1.0",
+    "cleaning_version": "1.0.0",
+    "algorithm_version": "tfidf-cosine-v1",
+    "feature_version": "requirement-evidence-cdm-v1",
+    "vectorizer_config": {
+      "analyzer": "word",
+      "lowercase": true,
+      "strip_accents": "unicode",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "sublinear_tf": true,
+      "norm": "l2",
+      "token_pattern": "(?u)[A-Za-z0-9][A-Za-z0-9_+#]*(?:\\.[A-Za-z0-9_+#]+)*"
+    }
+  },
+  "scope": "Synthetic-only offline benchmark; not representative of real applicants and not a hiring-success prediction.",
+  "skill_extraction_micro": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "skill_extraction_by_skill": {
+    "excel": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "java": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "javascript": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "linux": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "node.js": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "postgresql": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "python": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "react": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "sql": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "typescript": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "evidence_integrity": {
+    "expected_skill_spans": 34,
+    "valid_offsets": 34,
+    "invalid_offsets": [],
+    "exact_span_match": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "expected_labeled_spans": 34
+  },
+  "parser_quality": {
+    "resume_chrono": {
+      "pdf": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 1,
+        "characters": 198
+      },
+      "docx": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 1,
+        "characters": 198
+      }
+    },
+    "resume_skills": {
+      "pdf": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 1,
+        "characters": 152
+      },
+      "docx": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 1,
+        "characters": 152
+      }
+    },
+    "resume_grad": {
+      "pdf": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 1,
+        "characters": 130
+      },
+      "docx": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 1,
+        "characters": 130
+      }
+    },
+    "resume_intern": {
+      "pdf": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 1,
+        "characters": 151
+      },
+      "docx": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 1,
+        "characters": 151
+      }
+    },
+    "resume_transition": {
+      "pdf": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 1,
+        "characters": 184
+      },
+      "docx": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 1,
+        "characters": 184
+      }
+    },
+    "resume_ambiguous": {
+      "pdf": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 1,
+        "characters": 180
+      },
+      "docx": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 1,
+        "characters": 180
+      }
+    },
+    "resume_repeat": {
+      "pdf": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 2,
+        "characters": 172
+      },
+      "docx": {
+        "status": "completed",
+        "warnings": [],
+        "page_count": 1,
+        "characters": 171
+      }
+    }
+  },
+  "retrieval_by_job": {
+    "job_data": {
+      "lexical_tfidf": {
+        "ranking": [
+          "resume_chrono",
+          "resume_repeat",
+          "resume_ambiguous",
+          "resume_intern",
+          "resume_grad",
+          "resume_skills",
+          "resume_transition"
+        ],
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.981135
+      },
+      "required_skill_coverage": {
+        "ranking": [
+          "resume_chrono",
+          "resume_repeat",
+          "resume_grad",
+          "resume_intern",
+          "resume_ambiguous",
+          "resume_skills",
+          "resume_transition"
+        ],
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.989612
+      }
+    },
+    "job_web": {
+      "lexical_tfidf": {
+        "ranking": [
+          "resume_skills",
+          "resume_transition",
+          "resume_repeat",
+          "resume_chrono",
+          "resume_grad",
+          "resume_intern",
+          "resume_ambiguous"
+        ],
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "required_skill_coverage": {
+        "ranking": [
+          "resume_skills",
+          "resume_transition",
+          "resume_chrono",
+          "resume_grad",
+          "resume_intern",
+          "resume_ambiguous",
+          "resume_repeat"
+        ],
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      }
+    }
+  },
+  "format_consistency": {
+    "resume_chrono": {
+      "skill_jaccard": 1.0,
+      "pdf_skills": [
+        "excel",
+        "postgresql",
+        "python",
+        "sql"
+      ],
+      "docx_skills": [
+        "excel",
+        "postgresql",
+        "python",
+        "sql"
+      ],
+      "lexical_score_abs_difference": 0.0,
+      "pdf_pages": 1,
+      "docx_logical_pages": 1
+    },
+    "resume_skills": {
+      "skill_jaccard": 1.0,
+      "pdf_skills": [
+        "javascript",
+        "node.js",
+        "react",
+        "typescript"
+      ],
+      "docx_skills": [
+        "javascript",
+        "node.js",
+        "react",
+        "typescript"
+      ],
+      "lexical_score_abs_difference": 0.0,
+      "pdf_pages": 1,
+      "docx_logical_pages": 1
+    },
+    "resume_grad": {
+      "skill_jaccard": 1.0,
+      "pdf_skills": [
+        "python"
+      ],
+      "docx_skills": [
+        "python"
+      ],
+      "lexical_score_abs_difference": 0.0,
+      "pdf_pages": 1,
+      "docx_logical_pages": 1
+    },
+    "resume_intern": {
+      "skill_jaccard": 1.0,
+      "pdf_skills": [
+        "excel",
+        "python",
+        "sql"
+      ],
+      "docx_skills": [
+        "excel",
+        "python",
+        "sql"
+      ],
+      "lexical_score_abs_difference": 0.0,
+      "pdf_pages": 1,
+      "docx_logical_pages": 1
+    },
+    "resume_transition": {
+      "skill_jaccard": 1.0,
+      "pdf_skills": [
+        "javascript",
+        "react",
+        "typescript"
+      ],
+      "docx_skills": [
+        "javascript",
+        "react",
+        "typescript"
+      ],
+      "lexical_score_abs_difference": 0.0,
+      "pdf_pages": 1,
+      "docx_logical_pages": 1
+    },
+    "resume_ambiguous": {
+      "skill_jaccard": 1.0,
+      "pdf_skills": [
+        "java",
+        "python"
+      ],
+      "docx_skills": [
+        "java",
+        "python"
+      ],
+      "lexical_score_abs_difference": 0.0,
+      "pdf_pages": 1,
+      "docx_logical_pages": 1
+    },
+    "resume_repeat": {
+      "skill_jaccard": 1.0,
+      "pdf_skills": [
+        "linux",
+        "postgresql",
+        "python"
+      ],
+      "docx_skills": [
+        "linux",
+        "postgresql",
+        "python"
+      ],
+      "lexical_score_abs_difference": 0.0,
+      "pdf_pages": 2,
+      "docx_logical_pages": 1
+    }
+  },
+  "unsupported_term_probe": {
+    "Machine Learning": true,
+    "ML": true
+  },
+  "taxonomy_alias_probe": {
+    "NLP": true,
+    "Natural Language Processing": true,
+    "CI/CD": true,
+    "Continuous Integration and Deployment": true,
+    "REST API development": true,
+    "RESTful API design": true,
+    "React.js": true
+  },
+  "unsupported_requirement_handling": {
+    "job_data": {
+      "matched": 1,
+      "not_evaluable": 6
+    },
+    "job_web": {}
+  },
+  "sensitive_line_invariance": {
+    "baseline_features": "Python and PostgreSQL\nBuilt reporting tools",
+    "sensitive_lines_added_features": "Python and PostgreSQL\nBuilt reporting tools",
+    "unchanged": true
+  },
+  "error_notes": {
+    "label_review": "Relevance grades and expected skills are synthetic author annotations and require independent review; no claims are calibrated until reviewed.",
+    "page_numbers": "DOCX parser produces one logical page, so native PDF-to-DOCX page-number parity is not measurable.",
+    "proficiency": "Mention coverage measures explicit mentions only and does not establish proficiency."
+  }
+}
