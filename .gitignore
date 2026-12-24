@@ -5,6 +5,8 @@ __pycache__/
 /.env
 /.env.*
 !/.env.example
+.env.staging
+.neon
 *.db
 *.sqlite
 *.sqlite3

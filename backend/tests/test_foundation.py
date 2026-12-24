@@ -38,7 +38,7 @@ class FoundationTests(unittest.TestCase):
             "users", "jobs", "job_requirements", "candidates", "resumes", "applications", "recruiter_reviews",
             "processing_batches", "processing_tasks", "resume_extractions",
             "match_analyses", "audit_events", "structured_resumes", "cdm_snapshots", "model_install_tasks",
-            "model_feature_settings", "model_test_runs", "recruiter_chat_sessions", "recruiter_chat_messages", "recruiter_chat_actions", "job_matching_schemas",
+            "model_feature_settings", "model_test_runs", "ai_provider_configs", "user_sessions", "recruiter_chat_sessions", "recruiter_chat_messages", "recruiter_chat_actions", "job_matching_schemas",
         })
         engine.dispose()
 

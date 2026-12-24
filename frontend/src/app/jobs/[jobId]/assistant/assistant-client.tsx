@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useAuth, PageHeader, Badge } from "../../../components";
 import { apiBlob, apiRequest } from "@/lib/api";
+import { fetchActiveProvider, type ActiveProviderSummary } from "@/lib/ai-models";
 import { formatDate, humanize } from "@/lib/utils";
 
 type Sort = { field: string; direction: "asc" | "desc" };
@@ -44,11 +45,18 @@ export default function RecruiterAssistant({ jobId }: { jobId: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [activeProvider, setActiveProvider] = useState<ActiveProviderSummary | null>(null);
 
   useEffect(() => {
     let active = true;
-    void apiRequest<{ title: string }>(base, token, `/jobs/${jobId}`).then((job) => {
-      if (active) setJobTitle(job.title);
+    void Promise.all([
+      apiRequest<{ title: string }>(base, token, `/jobs/${jobId}`),
+      fetchActiveProvider(base, token).catch(() => null),
+    ]).then(([job, prov]) => {
+      if (active) {
+        setJobTitle(job.title);
+        setActiveProvider(prov);
+      }
     }).catch((e) => { if (active) setError(e instanceof Error ? e.message : "Could not load the job."); });
     return () => { active = false; };
   }, [base, token, jobId]);
@@ -155,7 +163,7 @@ export default function RecruiterAssistant({ jobId }: { jobId: string }) {
     {error && <div className="alert error" role="alert">{error}</div>}{notice && <div className="alert success" role="status">{notice}</div>}
     <div className="workspace-grid">
       <section className="panel">
-        <div className="panel-heading"><div><h2>Recruiter conversation</h2><p>Add or update criteria using supported skills and documented resume sections.</p></div><Badge tone="blue">{provider ? humanize(provider) : "Local or configured LLM"}</Badge></div>
+        <div className="panel-heading"><div><h2>Recruiter conversation</h2><p>Add or update criteria using supported skills and documented resume sections.</p></div><Badge tone={activeProvider?.is_cloud ? "amber" : "blue"}>AI Provider: {provider ? humanize(provider) : (activeProvider?.provider_label || "Demo Mode")}{activeProvider?.is_cloud ? " · Cloud" : ""}</Badge></div>
         <div className="chat-history" aria-live="polite">{history.length ? history.map((turn, index) => <article className={`chat-message ${turn.role}`} key={`${index}-${turn.role}`}><b>{turn.role === "user" ? "You" : "ResumeAI · filter interpreter"}</b><p>{turn.content}</p></article>) : <div className="empty-inline"><b>Start with a job-related request</b><p>For example: “Find Python and machine learning candidates, preferably with an internship, and sort by required skill coverage.”</p></div>}</div>
         <form className="note-form" onSubmit={sendMessage}><label htmlFor="recruiter-request">Your request or follow-up</label><textarea id="recruiter-request" rows={3} maxLength={2000} value={message} onChange={(event) => setMessage(event.target.value)} placeholder={filters ? "Update these criteria, for example: Also include PyTorch…" : "Describe skills or evidence to find…"}/><div className="assistant-actions"><small>{message.length}/2000</small><button className="primary" type="submit" disabled={!message.trim() || loading}>{loading ? "Working…" : "Interpret request →"}</button></div></form>
       </section>

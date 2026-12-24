@@ -7,8 +7,15 @@
 **/*.py[cod]
 .env
 .env.*
+.env.staging
+.neon
 resumeai.db
 *.db
+*.db.*
+*.sqlite
+*.sqlite3
+*.log
+**/.next-dev
 private-resumes
 sample-data
 .pytest_cache

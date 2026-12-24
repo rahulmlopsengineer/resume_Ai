@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 import logging
 import time
 from collections import deque
@@ -13,11 +14,24 @@ from app.core.config import settings
 from app.db.base import engine
 from app.ingestion.storage import storage_healthcheck
 
-app = FastAPI(title=settings.app_name, version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    yield
+    engine.dispose()
+
+
+app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
 logger = logging.getLogger("resumeai.http")
 logging.getLogger("resumeai").setLevel(settings.log_level.upper())
 _rate_windows: dict[str, deque[float]] = {}
 allowed_frontend_origins = {settings.frontend_url.rstrip("/")}
+if settings.allowed_frontend_origins:
+    allowed_frontend_origins.update(
+        origin.strip().rstrip("/")
+        for origin in settings.allowed_frontend_origins.split(",")
+        if origin.strip()
+    )
 if settings.app_env == "development":
     allowed_frontend_origins.update(
         {"http://localhost:3000", "http://127.0.0.1:3000"}
@@ -26,7 +40,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=sorted(allowed_frontend_origins),
     allow_credentials=False,
-    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-Model-Admin-Token"],
 )
 

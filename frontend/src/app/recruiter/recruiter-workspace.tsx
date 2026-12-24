@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { apiRequest, type JobListItem } from "@/lib/api";
+import { fetchActiveProvider, type ActiveProviderSummary } from "@/lib/ai-models";
+import { runCompanionInference } from "@/lib/companion";
 import { PageHeader, useAuth } from "../components";
 
 type ChatMessage = { id: string; role: "user" | "assistant"; content: string; metadata: Record<string, unknown>; created_at: string };
@@ -11,11 +13,14 @@ type Draft = { id: string; type: "create_job" | "update_job"; job_id?: string; t
 type ChatSession = { id: string; title: string; active_job_id: string | null; pending_action: Draft | null; messages: ChatMessage[] };
 type SessionList = { items: Array<{ id: string; title: string; active_job_id: string | null; updated_at: string }> };
 
+const COMMAND_PATTERN = /\b(create|new|draft|open|run|start|calculate|update|edit|change|show|get|view|details|list|candidate|applicant|resume|upload|ingest|model|ollama|system|runtime|use|switch|set)\b/i;
+
 export default function RecruiterWorkspace() {
-  const { base, token } = useAuth();
+  const { base, token, companionUrl, companionToken } = useAuth();
   const [sessions, setSessions] = useState<SessionList["items"]>([]);
   const [current, setCurrent] = useState<ChatSession | null>(null);
   const [jobs, setJobs] = useState<JobListItem[]>([]);
+  const [activeProvider, setActiveProvider] = useState<ActiveProviderSummary | null>(null);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -26,11 +31,12 @@ export default function RecruiterWorkspace() {
   const load = useCallback(async (sessionId?: string) => {
     setLoading(true); setError("");
     try {
-      const [list, jobList] = await Promise.all([
+      const [list, jobList, providerSummary] = await Promise.all([
         apiRequest<SessionList>(base, token, "/recruiter-chat/sessions"),
         apiRequest<{ items: JobListItem[] }>(base, token, "/jobs?limit=100"),
+        fetchActiveProvider(base, token).catch(() => null),
       ]);
-      setSessions(list.items); setJobs(jobList.items);
+      setSessions(list.items); setJobs(jobList.items); setActiveProvider(providerSummary);
       const selected = sessionId || selectedSession.current || list.items[0]?.id;
       if (selected) { selectedSession.current = selected; setCurrent(await apiRequest<ChatSession>(base, token, `/recruiter-chat/sessions/${selected}`)); }
       else { const created = await apiRequest<ChatSession>(base, token, "/recruiter-chat/sessions", { method: "POST", body: "{}" }); selectedSession.current = created.id; setCurrent(created); }
@@ -49,7 +55,32 @@ export default function RecruiterWorkspace() {
   async function send(event: FormEvent) {
     event.preventDefault(); if (!current || !text.trim() || sending) return;
     const content = text.trim(); setText(""); setSending(true); setError("");
-    try { const updated = await apiRequest<ChatSession>(base, token, `/recruiter-chat/sessions/${current.id}/messages`, { method: "POST", body: JSON.stringify({ content }) }); setCurrent(updated); setSessions(items => items.map(item => item.id === updated.id ? { ...item, title: updated.title, active_job_id: updated.active_job_id, updated_at: new Date().toISOString() } : item)); setNotice(""); }
+    try {
+      let clientInference: { provider_id: string; model_id: string; content: string } | undefined;
+      if (
+        activeProvider?.provider_id === "ollama" &&
+        activeProvider.deployment_mode === "cloud" &&
+        companionToken &&
+        !COMMAND_PATTERN.test(content)
+      ) {
+        const localRes = await runCompanionInference(companionUrl, companionToken, {
+          model_id: activeProvider.model_id || undefined,
+          prompt: content,
+        });
+        clientInference = {
+          provider_id: "ollama",
+          model_id: localRes.model_id,
+          content: localRes.content,
+        };
+      }
+      const updated = await apiRequest<ChatSession>(base, token, `/recruiter-chat/sessions/${current.id}/messages`, {
+        method: "POST",
+        body: JSON.stringify({ content, ...(clientInference ? { client_inference: clientInference } : {}) }),
+      });
+      setCurrent(updated);
+      setSessions(items => items.map(item => item.id === updated.id ? { ...item, title: updated.title, active_job_id: updated.active_job_id, updated_at: new Date().toISOString() } : item));
+      setNotice("");
+    }
     catch (err) { setText(content); setError(err instanceof Error ? err.message : "Message could not be sent."); }
     finally { setSending(false); }
   }
@@ -88,12 +119,12 @@ export default function RecruiterWorkspace() {
       <aside className="chat-rail card"><div className="rail-heading"><div><span className="eyebrow">CONVERSATIONS</span><h2>Your workspace</h2></div><button className="icon-button" title="New conversation" aria-label="New conversation" onClick={() => void createSession()}>＋</button></div>
         {loading ? <p className="muted">Loading conversations…</p> : sessions.length ? <div className="session-list">{sessions.map(item => <button key={item.id} className={`session-item ${current?.id === item.id ? "selected" : ""}`} onClick={() => void load(item.id)}><span className="session-symbol">✳</span><span><b>{item.title || "New conversation"}</b><small>{item.active_job_id ? "Job context set" : "No active job"}</small></span></button>)}</div> : <p className="muted">Your conversations will appear here.</p>}
         <div className="rail-context"><label htmlFor="job-context">Active job context</label><select id="job-context" value={current?.active_job_id || ""} onChange={event => void chooseJob(event.target.value)} disabled={!current}><option value="">Choose a job…</option>{jobs.map(job => <option key={job.id} value={job.id}>{job.title}</option>)}</select><small>Used for job specific questions and candidate counts.</small></div>
-        <div className="rail-help"><span>◎</span><p><b>Evidence first</b><small>Matching signals are descriptive. Recruiter decisions stay with your team.</small></p></div>
+        <div className="rail-help"><span>◎</span><p><b>Evidence first · Data boundary</b><small>{activeProvider?.provider_id === "groq" ? "Prompts go to Groq Cloud. Resume documents stay on the ResumeAI server and never go to Groq." : activeProvider?.provider_id === "ollama" ? "Prompts run locally via Windows Local Companion & Ollama. Matching uses TF-IDF evidence." : "Demo Mode runs deterministically without Groq or Ollama. Matching uses TF-IDF evidence."}</small></p></div>
       </aside>
       <section className="chat-panel card" aria-label="AI recruiter conversation">
-        <div className="chat-heading"><div className="assistant-avatar">✳</div><div><h2>ResumeAI Recruiter</h2><p><span className="online-dot"/> Ready to help · job actions require your approval</p></div><span className="secure-tag">PRIVATE WORKSPACE</span></div>
+        <div className="chat-heading"><div className="assistant-avatar">✳</div><div><h2>ResumeAI Recruiter</h2><p><span className="online-dot"/> Ready to help · job actions require your approval</p></div><Link href="/settings/ai-models" className="secure-tag" title="Configure AI provider in Settings → AI Models">AI Provider: {activeProvider?.provider_label || "Demo Mode"}{activeProvider?.is_cloud ? " · External Cloud" : ""}</Link></div>
         <div className="chat-messages" aria-live="polite">
-          {loading ? <div className="chat-loading"><span className="spinner"/> Loading your conversation…</div> : current?.messages.length ? current.messages.map(message => <article key={message.id} className={`chat-message ${message.role}`}><div className="message-avatar">{message.role === "assistant" ? "✳" : "R"}</div><div className="message-body"><div className="message-meta">{message.role === "assistant" ? "ResumeAI Recruiter" : "You"}{message.metadata.provider === "ollama" && <span className="provider-pill">Local model</span>}<time>{new Date(message.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</time></div><p>{message.content}</p></div></article>) : <div className="welcome-card"><div className="welcome-icon">✳</div><span className="eyebrow">YOUR RECRUITING COPILOT</span><h3>What role are we building?</h3><p>Start with a title, a few responsibilities, or the skills you need. I’ll shape it into an editable draft.</p><div className="prompt-chips"><button onClick={() => setText("Create a job for a Senior Python Engineer with Python and PostgreSQL")}>Senior Python Engineer</button><button onClick={() => setText("Show me my jobs")}>Show my jobs</button><button onClick={() => setText("How many candidates are in this job?")}>Candidate count</button></div></div>}
+          {loading ? <div className="chat-loading"><span className="spinner"/> Loading your conversation…</div> : current?.messages.length ? current.messages.map(message => <article key={message.id} className={`chat-message ${message.role}`}><div className="message-avatar">{message.role === "assistant" ? "✳" : "R"}</div><div className="message-body"><div className="message-meta">{message.role === "assistant" ? "ResumeAI Recruiter" : "You"}{typeof message.metadata.provider_label === "string" && <span className="provider-pill">{message.metadata.provider_label}</span>}{!message.metadata.provider_label && message.metadata.provider === "ollama" && <span className="provider-pill">Local Ollama</span>}<time>{new Date(message.created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</time></div><p>{message.content}</p></div></article>) : <div className="welcome-card"><div className="welcome-icon">✳</div><span className="eyebrow">YOUR RECRUITING COPILOT</span><h3>What role are we building?</h3><p>Start with a title, a few responsibilities, or the skills you need. I’ll shape it into an editable draft.</p><div className="prompt-chips"><button onClick={() => setText("Create a job for a Senior Python Engineer with Python and PostgreSQL")}>Senior Python Engineer</button><button onClick={() => setText("Show me my jobs")}>Show my jobs</button><button onClick={() => setText("How many candidates are in this job?")}>Candidate count</button></div></div>}
           {draft && <DraftCard key={draft.id} draft={draft} busy={sending} onSave={saveDraft} onConfirm={patch => void confirmDraft(patch)} onCancel={() => void cancelDraft()} />}
         </div>
         <form className="chat-composer" onSubmit={send}><div className="composer-frame"><textarea aria-label="Message the AI recruiter" rows={2} maxLength={4000} placeholder="Describe the role, ask about a job, or explore your workspace…" value={text} onChange={event => setText(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} /><button className="send-button" type="submit" aria-label="Send message" disabled={!text.trim() || sending}>{sending ? <span className="spinner"/> : "↑"}</button></div><div className="composer-foot"><span>Enter to send · Shift + Enter for a new line</span><span>{text.length}/4000</span></div></form>

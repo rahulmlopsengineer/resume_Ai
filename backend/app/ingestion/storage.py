@@ -6,7 +6,8 @@ import os
 from pathlib import Path
 import shutil
 import tempfile
-from typing import BinaryIO, Iterator
+from typing import Any, BinaryIO, Iterator
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from app.core.config import settings
@@ -35,6 +36,32 @@ def storage_path(key: str) -> Path:
     return path
 
 
+def _is_cloudflare_r2_endpoint(endpoint_url: str | None = None) -> bool:
+    """Return True when the configured S3 endpoint targets Cloudflare R2."""
+    raw = (
+        settings.storage_endpoint_url if endpoint_url is None else endpoint_url
+    ).strip()
+    if not raw:
+        return False
+    parsed = urlsplit(raw if "://" in raw else f"https://{raw}")
+    host = (parsed.hostname or "").casefold()
+    return host == "r2.cloudflarestorage.com" or host.endswith(
+        ".r2.cloudflarestorage.com"
+    )
+
+
+def _s3_upload_extra_args() -> dict[str, str] | None:
+    """Return S3 upload ExtraArgs; omit SSE-S3 header for Cloudflare R2.
+
+    Cloudflare R2 automatically encrypts stored objects at rest using
+    Cloudflare-managed AES-256 encryption and does not support the standard
+    AWS SSE-S3 ServerSideEncryption="AES256" header.
+    """
+    if _is_cloudflare_r2_endpoint():
+        return None
+    return {"ServerSideEncryption": "AES256"}
+
+
 def _s3_client():
     try:
         import boto3
@@ -60,11 +87,13 @@ def put_file(source: str | Path, key: str) -> None:
             target.chmod(0o600)
         logger.info("storage_write_complete provider=local")
         return
+    extra_args = _s3_upload_extra_args()
+    upload_kwargs: dict[str, Any] = {"ExtraArgs": extra_args} if extra_args else {}
     _s3_client().upload_file(
         str(source),
         settings.storage_bucket,
         key,
-        ExtraArgs={"ServerSideEncryption": "AES256"},
+        **upload_kwargs,
     )
     logger.info("storage_write_complete provider=s3")
 

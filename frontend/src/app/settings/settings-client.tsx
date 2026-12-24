@@ -12,7 +12,8 @@ const advancedTools = [
   ["Skill analytics", "/analytics/skills", "Explore skills found in the resume corpus."],
   ["Evaluation", "/evaluation", "Inspect synthetic benchmark results and limits."],
   ["Resume data model", "/cdm", "Explore the versioned resume data model."],
-  ["Model management", "/model-management", "Manage optional local AI and OCR models."],
+  ["AI Model Center", "/settings/ai-models", "Manage Groq Cloud, Local Gemma, Demo Mode, downloads, and hardware."],
+  ["Legacy model management", "/model-management", "Advanced OCR and feature-level local model tools."],
   ["Hardware monitor", "/system/hardware", "Review local resource information."],
   ["Resume batches", "/batches", "Review uploaded files and processing state."],
 ];
@@ -40,8 +41,11 @@ export default function SettingsClient() {
         </div>
       </section>
       <section id="ai-models" className="panel settings-panel">
-        <h2>AI model management</h2><p className="muted">Configure local model and OCR tools through the existing model management workspace.</p>
-        <Link className="secondary" href="/model-management">Open model management →</Link>
+        <h2>AI Model Center</h2><p className="muted">Configure Groq Cloud, Local Gemma via the Windows Local Companion, Demo Mode, model downloads, and hardware checks.</p>
+        <div className="settings-actions">
+          <Link className="primary" href="/settings/ai-models">Open AI Model Center →</Link>
+          <Link className="secondary" href="/model-management">Legacy model &amp; OCR tools</Link>
+        </div>
       </section>
       <section id="hardware" className="panel settings-panel">
         <h2>Hardware</h2><p className="muted">Review available local system resources before using local models.</p>

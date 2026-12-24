@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     app_name: str = "AI Resume Intelligence & Shortlisting Platform"
     app_env: str = "development"
     database_url: str = "sqlite:///./resumeai.db"
+    direct_database_url: str = ""
     api_v1_prefix: str = "/api/v1"
     log_level: str = "INFO"
     ingestion_api_token: str = ""
@@ -50,6 +51,16 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_model: str = ""
     llm_request_timeout_seconds: int = 20
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_api_key: str = ""
+    groq_default_model: str = "llama-3.3-70b-versatile"
+    ai_credentials_secret: str = ""
+    ai_credentials_previous_secrets: str = ""
+    auth_signing_secret: str = ""
+    auth_mode: str = "hybrid"
+    session_ttl_minutes: int = 480
+    allowed_frontend_origins: str = ""
+    deployment_mode: str = "local"
     model_admin_api_token: str = ""
     ollama_base_url: str = "http://127.0.0.1:11434"
 
@@ -120,6 +131,22 @@ class Settings(BaseSettings):
             char in self.ollama_base_url for char in "\r\n"
         ):
             raise ValueError("OLLAMA_BASE_URL must be an HTTP or HTTPS URL.")
+        if self.deployment_mode not in {"local", "cloud"}:
+            raise ValueError("DEPLOYMENT_MODE must be local or cloud.")
+        if self.auth_mode not in {"hybrid", "multi_user", "token"}:
+            raise ValueError("AUTH_MODE must be hybrid, multi_user, or token.")
+        if self.session_ttl_minutes < 5 or self.session_ttl_minutes > 43200:
+            raise ValueError("SESSION_TTL_MINUTES must be from 5 to 43200.")
+        if self.groq_base_url:
+            groq_url = urlsplit(self.groq_base_url)
+            if (
+                groq_url.scheme not in {"http", "https"}
+                or not groq_url.hostname
+                or groq_url.username is not None
+                or groq_url.password is not None
+                or any(char in self.groq_base_url for char in "\r\n")
+            ):
+                raise ValueError("GROQ_BASE_URL must be a valid HTTP(S) URL.")
         if self.app_env == "production":
             if len(
                 self.ingestion_api_token
@@ -128,13 +155,31 @@ class Settings(BaseSettings):
                     "Production requires INGESTION_API_TOKEN with at least 32 characters."
                 )
             if not self.database_url.startswith(
-                ("postgresql://", "postgresql+psycopg://")
+                ("postgres://", "postgresql://", "postgresql+psycopg://")
             ):
                 raise ValueError("Production requires a PostgreSQL DATABASE_URL.")
+            if self.direct_database_url and not self.direct_database_url.startswith(
+                ("postgres://", "postgresql://", "postgresql+psycopg://")
+            ):
+                raise ValueError("DIRECT_DATABASE_URL must be a PostgreSQL URL.")
             if self.frontend_url == "http://localhost:3000":
                 raise ValueError("Production requires an explicit FRONTEND_URL.")
             if not self.frontend_url.startswith("https://"):
                 raise ValueError("Production FRONTEND_URL must use HTTPS.")
+            if self.auth_mode in {"multi_user", "hybrid"} and (
+                len(self.auth_signing_secret) < 32
+                or self.auth_signing_secret.casefold().startswith("replace-with")
+            ):
+                raise ValueError(
+                    "Production requires AUTH_SIGNING_SECRET with at least 32 characters."
+                )
+            if (
+                len(self.ai_credentials_secret) < 32
+                or self.ai_credentials_secret.casefold().startswith("replace-with")
+            ):
+                raise ValueError(
+                    "Production requires AI_CREDENTIALS_SECRET with at least 32 characters."
+                )
             if self.storage_provider == "s3" and (
                 not self.storage_bucket or not self.storage_region
             ):

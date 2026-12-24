@@ -135,6 +135,7 @@ def interpret_filters(
     payload: InterpretRequest,
     llm_configuration: dict[str, Any] | None = None,
     job_context: dict[str, Any] | None = None,
+    ai_provider: Any | None = None,
 ) -> dict[str, Any]:
     """Use a configured LLM for interpretation; validate and otherwise parse safely."""
     if SENSITIVE_LINE.search(payload.message) or any(
@@ -152,6 +153,19 @@ def interpret_filters(
             "prompt_version": PROMPT_VERSION,
             "provider": "policy_guard",
             "ready_to_apply": False,
+        }
+    if ai_provider is not None:
+        output = _call_ai_provider(job_id, payload, ai_provider, job_context)
+        draft = FilterCriteria.model_validate(output)
+        if draft.job_id != job_id:
+            raise ValueError("LLM returned a different job identifier")
+        draft = _mark_unknown_terms(draft)
+        draft = _add_manual_review_notes(draft)
+        return {
+            "filters": draft.model_dump(mode="json"),
+            "prompt_version": PROMPT_VERSION,
+            "provider": getattr(ai_provider, "provider_id", "configured_llm"),
+            "ready_to_apply": not draft.clarification_questions,
         }
     if llm_configuration or (
         settings.llm_base_url and settings.llm_api_key and settings.llm_model
@@ -280,6 +294,41 @@ def _call_llm(job_id: str, payload: InterpretRequest) -> dict[str, Any]:
     if not isinstance(content, str):
         raise ValueError("LLM content is not a JSON string")
     return json.loads(content)
+
+
+def _call_ai_provider(
+    job_id: str,
+    payload: InterpretRequest,
+    ai_provider: Any,
+    job_context: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Use the unified AIProvider abstraction; resume content is never sent."""
+    messages = [
+        {"role": "system", "content": MASTER_PROMPT},
+        {
+            "role": "user",
+            "content": json.dumps(
+                {
+                    "job_id": job_id,
+                    "current_filters": payload.current_filters.model_dump(mode="json")
+                    if payload.current_filters
+                    else None,
+                    "history": [turn.model_dump() for turn in payload.history[-8:]],
+                    "new_recruiter_request": payload.message,
+                    "approved_job_context": job_context,
+                },
+                ensure_ascii=False,
+            ),
+        },
+    ]
+    result = ai_provider.generate(
+        messages,
+        temperature=0.0,
+        response_format={"type": "json_object"},
+    )
+    raw = result.content.strip()
+    raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.I)
+    return json.loads(raw)
 
 
 def _call_ollama(

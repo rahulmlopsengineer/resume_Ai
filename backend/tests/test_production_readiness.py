@@ -62,6 +62,16 @@ def test_production_configuration_rejects_unsafe_defaults():
             database_url="postgresql+psycopg://user:pass@localhost/db",
             frontend_url="http://resume.example",
         )
+    with pytest.raises(ValidationError, match="AI_CREDENTIALS_SECRET"):
+        Settings(
+            _env_file=None,
+            app_env="production",
+            ingestion_api_token="x" * 40,
+            auth_signing_secret="y" * 40,
+            database_url="postgresql+psycopg://user:pass@localhost/db",
+            frontend_url="https://resume.example",
+            ai_credentials_secret="replace-with-a-random-32-character-secret",
+        )
 
 
 def test_local_private_storage_round_trip_and_path_validation(tmp_path, monkeypatch):

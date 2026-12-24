@@ -1,5 +1,6 @@
 import logging
 import re
+import signal
 import time
 import traceback
 from datetime import datetime, timedelta, timezone
@@ -8,7 +9,7 @@ from sqlalchemy import and_, delete, or_, select, update
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import settings
-from app.db.base import SessionLocal
+from app.db.base import SessionLocal, engine
 from app.ingestion.cleaner import CLEANING_VERSION, clean_text
 from app.ingestion.parser import DocumentParseError, parse_document
 from app.ingestion.storage import delete_object, local_processing_path
@@ -411,11 +412,33 @@ def _record_failure(task_id, resume_id, code: str, message: str, retry: bool) ->
         session.commit()
 
 
-def run_worker(poll_seconds: float = 1.0) -> None:
+_stop_requested = False
+
+
+def _handle_shutdown_signal(_signum, _frame) -> None:
+    global _stop_requested
+    _stop_requested = True
+    logger.info("Resume worker shutdown signal received")
+
+
+def run_worker(poll_seconds: float = 1.0, max_loops: int | None = None) -> None:
+    global _stop_requested
+    _stop_requested = False
+    for sig_name in ("SIGINT", "SIGTERM"):
+        sig = getattr(signal, sig_name, None)
+        if sig is not None:
+            try:
+                signal.signal(sig, _handle_shutdown_signal)
+            except ValueError:
+                pass
     logger.info("Resume worker started")
     next_retention_sweep = 0.0
+    loops = 0
     try:
-        while True:
+        while not _stop_requested:
+            if max_loops is not None and loops >= max_loops:
+                break
+            loops += 1
             if time.monotonic() >= next_retention_sweep:
                 expired_count = expire_retained_resumes()
                 if expired_count:
@@ -423,10 +446,13 @@ def run_worker(poll_seconds: float = 1.0) -> None:
                         "Retention sweep removed %s expired resumes", expired_count
                     )
                 next_retention_sweep = time.monotonic() + 3600
-            if not process_one():
+            if not process_one() and not _stop_requested:
                 time.sleep(poll_seconds)
     except KeyboardInterrupt:
         logger.info("Resume worker stopping")
+    finally:
+        engine.dispose()
+        logger.info("Resume worker stopped")
 
 
 if __name__ == "__main__":
