@@ -122,6 +122,7 @@ def test_s3_storage_adapter_uses_private_bucket_operations(tmp_path, monkeypatch
     client = StubS3()
     monkeypatch.setattr(settings, "storage_provider", "s3")
     monkeypatch.setattr(settings, "storage_bucket", "synthetic-private-bucket")
+    monkeypatch.setattr(settings, "storage_endpoint_url", "")
     monkeypatch.setattr(storage, "_s3_client", lambda: client)
     source = tmp_path / "synthetic.pdf"
     source.write_bytes(b"synthetic private S3 payload")

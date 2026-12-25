@@ -36,30 +36,59 @@ def storage_path(key: str) -> Path:
     return path
 
 
-def _is_cloudflare_r2_endpoint(endpoint_url: str | None = None) -> bool:
-    """Return True when the configured S3 endpoint targets Cloudflare R2."""
+def _endpoint_hostname(endpoint_url: str | None = None) -> str:
     raw = (
         settings.storage_endpoint_url if endpoint_url is None else endpoint_url
     ).strip()
     if not raw:
-        return False
+        return ""
     parsed = urlsplit(raw if "://" in raw else f"https://{raw}")
-    host = (parsed.hostname or "").casefold()
+    return (parsed.hostname or "").casefold()
+
+
+def _is_cloudflare_r2_endpoint(endpoint_url: str | None = None) -> bool:
+    """Return True when the configured S3 endpoint targets Cloudflare R2."""
+    host = _endpoint_hostname(endpoint_url)
+    if not host:
+        return False
     return host == "r2.cloudflarestorage.com" or host.endswith(
         ".r2.cloudflarestorage.com"
     )
 
 
-def _s3_upload_extra_args() -> dict[str, str] | None:
-    """Return S3 upload ExtraArgs; omit SSE-S3 header for Cloudflare R2.
+def _is_tigris_endpoint(endpoint_url: str | None = None) -> bool:
+    """Return True when the configured S3 endpoint targets Tigris Object Storage."""
+    host = _endpoint_hostname(endpoint_url)
+    if not host:
+        return False
+    return (
+        host == "t3.storage.dev"
+        or host.endswith(".t3.storage.dev")
+        or host == "fly.storage.tigris.dev"
+        or host.endswith(".fly.storage.tigris.dev")
+    )
 
-    Cloudflare R2 automatically encrypts stored objects at rest using
-    Cloudflare-managed AES-256 encryption and does not support the standard
-    AWS SSE-S3 ServerSideEncryption="AES256" header.
+
+def _s3_upload_extra_args() -> dict[str, str] | None:
+    """Return S3 upload ExtraArgs; omit SSE-S3 header for R2 and Tigris.
+
+    Cloudflare R2 and Tigris automatically encrypt stored objects at rest using
+    provider-managed encryption keys; R2 rejects SSE-S3 headers and Tigris does
+    not apply SSE-S3/SSE-KMS headers or support bucket encryption config APIs.
     """
-    if _is_cloudflare_r2_endpoint():
+    if _is_cloudflare_r2_endpoint() or _is_tigris_endpoint():
         return None
     return {"ServerSideEncryption": "AES256"}
+
+
+def _tigris_boto_config():
+    from botocore.config import Config
+
+    return Config(
+        s3={"addressing_style": "virtual"},
+        request_checksum_calculation="when_required",
+        response_checksum_validation="when_required",
+    )
 
 
 def _s3_client():
@@ -69,13 +98,15 @@ def _s3_client():
         raise RuntimeError(
             "S3 storage requires the optional cloud dependencies."
         ) from exc
-    return boto3.client(
-        "s3",
-        region_name=settings.storage_region,
-        endpoint_url=settings.storage_endpoint_url or None,
-        aws_access_key_id=settings.storage_access_key or None,
-        aws_secret_access_key=settings.storage_secret_key or None,
-    )
+    client_kwargs: dict[str, Any] = {
+        "region_name": settings.storage_region,
+        "endpoint_url": settings.storage_endpoint_url or None,
+        "aws_access_key_id": settings.storage_access_key or None,
+        "aws_secret_access_key": settings.storage_secret_key or None,
+    }
+    if _is_tigris_endpoint():
+        client_kwargs["config"] = _tigris_boto_config()
+    return boto3.client("s3", **client_kwargs)
 
 
 def put_file(source: str | Path, key: str) -> None:

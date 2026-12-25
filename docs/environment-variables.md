@@ -12,9 +12,9 @@ The application reads environment variables and a local `.env` file. Do not comm
 | `STORAGE_PROVIDER` | `local` or `s3` | Choose explicitly |
 | `RESUME_STORAGE_DIR` | Local private storage directory | Persistent, private volume for local provider |
 | `LOG_LEVEL` | Application log verbosity | Usually `INFO` |
-| `STORAGE_BUCKET`, `STORAGE_REGION` | S3 bucket and region | Required when provider is `s3` |
-| `STORAGE_ENDPOINT_URL` | Optional S3-compatible endpoint | Optional |
-| `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | Optional static S3 credentials | Prefer workload identity; never expose to frontend |
+| `STORAGE_BUCKET`, `STORAGE_REGION` | S3-compatible bucket name and region (`auto` for Tigris or Cloudflare R2) | Required when `STORAGE_PROVIDER=s3` |
+| `STORAGE_ENDPOINT_URL` | Optional S3-compatible HTTPS endpoint (`https://t3.storage.dev` or `https://fly.storage.tigris.dev` for Tigris; `https://<account>.r2.cloudflarestorage.com` for R2; omit for AWS S3) | Optional; required for Tigris/R2 |
+| `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | S3/Tigris/R2 credentials (`tid_...` / `tsec_...` for Tigris) | Prefer IAM role on AWS; required for Render with Tigris/R2; never expose to frontend |
 | `MAX_UPLOAD_FILES`, `MAX_UPLOAD_BYTES`, `MAX_REQUEST_BODY_BYTES` | File count, per-file and total request limits | Tune to host limits |
 | `MAX_DOCUMENT_PAGES`, `MAX_DOCX_UNCOMPRESSED_BYTES` | Parser safety bounds | Tune conservatively |
 | `MAX_TASK_ATTEMPTS`, `TASK_RETRY_BASE_SECONDS`, `WORKER_TASK_TIMEOUT_SECONDS` | Worker retries and lease expiry | Monitor task age/failure |
